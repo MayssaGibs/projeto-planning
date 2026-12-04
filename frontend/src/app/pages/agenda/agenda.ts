@@ -26,9 +26,11 @@ export class Agenda implements OnInit {
   private router = inject(Router);
 
   schedules: Schedule[] = [];
+  sugestoesParaAgenda: { [idReserva: string]: string[] } = {};
 
   ngOnInit(): void {
     this.loadSchedules();
+    this.carregarSugestoes();
   }
 
   loadSchedules(): void {
@@ -61,6 +63,19 @@ export class Agenda implements OnInit {
     });
 
     this.schedules.sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  carregarSugestoes(): void {
+    const reservas = this.reservaService.listarReservas();
+    
+    reservas.forEach(reserva => {
+      if (reserva.status === 'Recusada') {
+        const sugestao = this.reservaService.buscarSugestao(reserva.id);
+        if (sugestao && sugestao.length > 0) {
+          this.sugestoesParaAgenda[reserva.id] = sugestao;
+        }
+      }
+    });
   }
 
   get filteredSchedules(): Schedule[] {

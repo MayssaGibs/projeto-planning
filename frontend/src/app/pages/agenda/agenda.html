@@ -1,15 +1,11 @@
 <div class="agenda-page">
 
-  <!-- BARRA SUPERIOR E SIDEBAR DA JAQUELINY -->
   <app-funcionario-sidebar></app-funcionario-sidebar>
 
-  <!-- CONTEÚDO DA AGENDA -->
   <main class="agenda-container">
 
-    <!-- TÍTULO -->
     <div class="agenda-title">
       <h1>AGENDA</h1>
-
       <div class="agenda-decoration">
         <span></span>
         <strong>✦</strong>
@@ -17,14 +13,10 @@
       </div>
     </div>
 
-    <!-- SALAS E LABORATÓRIOS -->
     <section class="today-card">
-
       <h2>SALAS E LABS DE HOJE</h2>
 
       <div class="agenda-info">
-
-        <!-- TURMAS -->
         <div class="info-item">
           <span class="info-label">TURMAS</span>
           <div class="info-value">
@@ -32,7 +24,6 @@
           </div>
         </div>
 
-        <!-- SALAS -->
         <div class="info-item">
           <span class="info-label">SALAS</span>
           <div class="info-value">
@@ -40,17 +31,14 @@
           </div>
         </div>
 
-        <!-- LABORATÓRIOS -->
         <div class="info-item">
           <span class="info-label">LABORATÓRIOS RESERVADOS</span>
           <div class="info-value">
             {{ schedules.length > 0 ? (schedules[0].lab || 'Nenhum') : 'Nenhum' }}
           </div>
         </div>
-
       </div>
 
-      <!-- HORÁRIO -->
       <div class="schedule">
         <span class="clock-icon">◷</span>
         <span>
@@ -61,12 +49,9 @@
           }}
         </span>
       </div>
-
     </section>
 
-    <!-- LISTA DE AGENDAMENTOS -->
     <section class="agenda-list">
-
       <div class="list-header">
         <h2>PRÓXIMOS AGENDAMENTOS</h2>
         <button type="button" class="add-button" (click)="newSchedule()">
@@ -75,9 +60,7 @@
       </div>
 
       @for (schedule of filteredSchedules; track schedule.id) {
-
         <article class="schedule-card">
-
           <div class="schedule-time">
             {{ schedule.time }}
           </div>
@@ -90,7 +73,6 @@
             }
           </div>
 
-          <!-- STATUS DO AGENDAMENTO -->
           <div
             class="schedule-status"
             [class.confirmed]="schedule.status === 'confirmado'"
@@ -100,16 +82,23 @@
             {{ schedule.status }}
           </div>
 
+          @if (schedule.status === 'recusado' && sugestoesParaAgenda[schedule.id]) {
+            <div class="sugestao-agenda">
+              <small>⚠️ O ADM sugeriu estas salas alternativas:</small>
+              <div class="sugestoes-agenda-lista">
+                @for (sala of sugestoesParaAgenda[schedule.id]; track sala) {
+                  <span class="sugestao-agenda-tag">{{ sala }}</span>
+                }
+              </div>
+            </div>
+          }
         </article>
-
       } @empty {
         <div class="empty-schedules">
           Nenhum agendamento encontrado.
         </div>
       }
-
     </section>
 
   </main>
-
 </div>
