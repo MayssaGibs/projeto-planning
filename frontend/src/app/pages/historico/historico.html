@@ -1,4 +1,4 @@
-<!-- SIDEBAR COMPARTILHADA DO DAVID -->
+<!-- SIDEBAR COMPARTILHADA DO ADMINISTRADOR -->
 <app-admin-sidebar></app-admin-sidebar>
 
 <!-- BARRA SUPERIOR -->
@@ -6,14 +6,8 @@
   <div class="barra-marca">
     <span>⌛</span>
   </div>
-
   <div class="barra-acoes">
-    <a
-      routerLink="/editar-perfil"
-      class="avatar-admin"
-      title="Editar meu perfil"
-      aria-label="Editar perfil do David"
-    >
+    <a routerLink="/editar-perfil" class="avatar-admin" title="Editar meu perfil" aria-label="Editar perfil do administrador">
       D
     </a>
   </div>
@@ -22,16 +16,25 @@
 <!-- CONTEÚDO DA PÁGINA -->
 <main class="pagina-admin">
   <div class="historico-container">
-    <header class="registros-header">
-      <h1>Registros</h1>
-      <p>Acompanhe as reservas de salas e laboratórios.</p>
+
+    <!-- CABEÇALHO COM BOTÃO DE RELATÓRIO -->
+    <header class="registros-header" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+      <div>
+        <h1>Registros</h1>
+        <p>Acompanhe as reservas de salas e laboratórios.</p>
+      </div>
+      <button type="button" class="btn-ver-mais" (click)="gerarRelatorio()" style="background: #6fc795; display: flex; align-items: center; gap: 8px;">
+        📥 Baixar Relatório
+      </button>
     </header>
 
     <!-- LISTA DE REGISTROS -->
     <section class="registros-grid">
-      
+
       @for (registro of registros; track $index) {
+
         <article class="registro-card">
+
           <div class="card-topo">
             <div>
               <span class="card-subtitulo">
@@ -53,8 +56,10 @@
           <div class="registro-informacoes">
             <p><strong>Data:</strong> {{ registro.data }}</p>
             <p><strong>Responsável:</strong> {{ registro.responsavel }}</p>
+            <p><strong>Identificação:</strong> {{ registro.identificacao }}</p>
             <p><strong>Horário:</strong> {{ registro.horario }}</p>
             <p><strong>Turma:</strong> {{ registro.turma }}</p>
+
             <p>
               <strong>Prioridade:</strong>
               <span
@@ -72,18 +77,16 @@
                 }
               </span>
             </p>
+
             <p><strong>Justificativa:</strong> {{ registro.justificativa }}</p>
           </div>
 
           <div class="card-acoes">
-            <button
-              type="button"
-              class="btn-ver-mais"
-              (click)="verMais(registro)"
-            >
+            <button type="button" class="btn-ver-mais" (click)="verMais(registro)">
               Ver mais
             </button>
           </div>
+
         </article>
       }
 
@@ -98,21 +101,11 @@
 <!-- MODAL DE DETALHES -->
 @if (registroSelecionado; as registro) {
   <div class="modal-overlay" (click)="fecharDetalhes()">
-    <div
-      class="modal-conteudo"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="titulo-detalhes"
-      (click)="$event.stopPropagation()"
-    >
+    <div class="modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="titulo-detalhes" (click)="$event.stopPropagation()">
+
       <div class="modal-topo">
         <h2 id="titulo-detalhes">Detalhes da reserva</h2>
-        <button
-          type="button"
-          class="btn-fechar"
-          aria-label="Fechar detalhes"
-          (click)="fecharDetalhes()"
-        >
+        <button type="button" class="btn-fechar" aria-label="Fechar detalhes" (click)="fecharDetalhes()">
           ✕
         </button>
       </div>
@@ -124,6 +117,7 @@
         <p><strong>Horário:</strong> {{ registro.horario }}</p>
         <p><strong>Sala:</strong> {{ registro.sala }}</p>
         <p><strong>Turma:</strong> {{ registro.turma }}</p>
+
         <p>
           <strong>Prioridade:</strong>
           @switch (registro.prioridade) {
@@ -133,6 +127,7 @@
             @default { Não informada }
           }
         </p>
+
         <p><strong>Justificativa:</strong> {{ registro.justificativa }}</p>
         <p><strong>Status:</strong> {{ registro.status }}</p>
       </div>

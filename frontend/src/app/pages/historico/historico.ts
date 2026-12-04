@@ -78,7 +78,6 @@ export class Historico {
       const mesNome = data.toLocaleDateString('pt-BR', { month: 'long' });
       return `Mês de ${mesNome.charAt(0).toUpperCase() + mesNome.slice(1)} (Mensal)`;
     }
-    
     const [ano, mes, dia] = dataISO.split('-');
     return `${dia}/${mes}/${ano}`;
   }
@@ -105,5 +104,41 @@ export class Historico {
     if (!window.confirm('Tem certeza que deseja excluir esta reserva? (não pode ser desfeito)')) return;
     this.reservaService.cancelarReserva(registro.id);
     this.fecharDetalhes();
+  }
+
+  // =========================
+  // GERAR RELATÓRIO (CSV)
+  // =========================
+
+  gerarRelatorio(): void {
+    const reservas = this.reservaService.listarReservas();
+    
+    if (reservas.length === 0) {
+      alert('Não há reservas para gerar o relatório.');
+      return;
+    }
+
+    const cabecalho = ['ID', 'Responsável', 'Tipo', 'Local', 'Turma', 'Data', 'Horário', 'Prioridade', 'Status', 'Justificativa'];
+    const linhas = reservas.map(r => [
+      r.id,
+      r.responsavel,
+      r.tipo,
+      r.local,
+      r.turma,
+      r.data,
+      r.horario,
+      r.prioridade || 'Não informada',
+      r.status,
+      r.justificativa || '—'
+    ].join(';'));
+
+    const conteudoCSV = [cabecalho.join(';'), ...linhas].join('\n');
+    const blob = new Blob(["\uFEFF" + conteudoCSV], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `relatorio_reservas_${new Date().toISOString().slice(0,10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 }
