@@ -1,4 +1,3 @@
-
 import { Component } from '@angular/core';
 
 @Component({
@@ -8,6 +7,8 @@ import { Component } from '@angular/core';
   styleUrl: './barra-pesquisa.css'
 })
 export class BarraPesquisa {
+  collapsed = false;
+
   modalAberto = false;
 
   abrir(): void {
