@@ -1,819 +1,249 @@
-/* =====================================
-   CONFIGURAÇÕES GERAIS
-===================================== */
-
 :host {
   display: block;
   min-height: 100vh;
   background: #f8f3f7;
-  color: #253456;
   font-family: Arial, Helvetica, sans-serif;
+  color: #253456;
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* =====================================
-   SIDEBAR DO ADMINISTRADOR
-===================================== */
-
-.admin-sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 64px;
-  padding: 20px 8px;
+/* CONTEÚDO PRINCIPAL */
+.content {
+  position: relative;
+  min-height: 100vh;
+  margin-left: 64px;
+  padding: 48px 32px;
   overflow: hidden;
-  background: #5262ad;
-  color: #ffffff;
-  z-index: 950;
-  transition: width 0.3s ease;
+  background: #f8f3f7;
 }
 
-.admin-sidebar.open {
-  width: 235px;
+/* DECORAÇÕES (Bolinhas rosas) */
+.decoration {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: #e1b9c1;
+  opacity: 0.85;
+  z-index: 0;
+  pointer-events: none;
 }
 
-.admin-profile,
-.admin-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 7px;
+.decoration-left { top: -55px; left: -105px; }
+.decoration-right { top: -75px; right: -85px; }
+
+/* TÍTULO */
+.page-title {
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  margin-bottom: 32px;
 }
 
-.admin-profile {
-  min-height: 58px;
+.page-title h1 {
+  display: inline-block;
+  margin: 0;
+  padding: 10px 34px;
+  border-radius: 16px;
+  background: #d9d2ed;
+  color: #5262ad;
+  font-size: 22px;
+  font-weight: 700;
 }
 
-.admin-avatar,
-.avatar-topo {
-  flex-shrink: 0;
-  width: 35px;
-  height: 35px;
+.title-decoration {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  background: #e8baca;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.title-decoration span {
+  width: 95px;
+  height: 1px;
+  background: #7d83c7;
+}
+
+.title-decoration b {
   color: #5262ad;
-  font-weight: bold;
-  text-decoration: none;
-  cursor: pointer;
+  font-size: 24px;
 }
 
-.admin-avatar:hover,
-.avatar-topo:hover {
-  filter: brightness(1.12);
-  transform: scale(1.04);
+/* CONTAINER PRINCIPAL */
+.resolucao-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
 }
 
-.admin-user-info {
+/* CARD DO CONFLITO */
+.conflito-card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #e9e2f5;
+  border-radius: 18px;
+  box-shadow: 0 6px 22px rgba(69, 35, 122, 0.07);
+}
+
+.card-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.card-subtitulo {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9a8caf;
+  margin-bottom: 8px;
+}
+
+.card-topo h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  color: #5262ad;
+}
+
+.status-pendente {
+  padding: 8px 13px;
+  background: #fef3c7;
+  color: #a16207;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.conflito-info {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: #655d73;
+}
+
+.conflito-info strong { color: #393047; }
+
+/* DOIS PROFESSORES */
+.professores-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.professor-box {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateX(-10px);
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
 }
 
-.admin-sidebar.open .admin-user-info,
-.admin-sidebar.open .admin-label {
-  opacity: 1;
-  transform: translateX(0);
+.professor-box.original {
+  background: #ecfdf5;
+  border-color: #16a34a;
 }
 
-.admin-user-info strong {
-  font-size: 13px;
+.professor-box.conflitante {
+  background: #fef2f2;
+  border-color: #dc2626;
 }
 
-.admin-user-info small {
-  font-size: 10px;
+.professor-box .label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #6b7280;
 }
 
-.admin-divider {
-  height: 1px;
-  margin: 14px 6px;
-  background: rgba(255, 255, 255, 0.55);
+.professor-box strong {
+  font-size: 14px;
+  color: #1f2937;
 }
 
-.admin-menu {
+.professor-box small {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* BOTÕES DE AÇÃO (PALETA DO SITE) */
+.botoes-acao {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid #f0ebf8;
 }
 
-.admin-menu button {
+.btn-acao {
   width: 100%;
-  min-height: 45px;
-  display: flex;
-  align-items: center;
-  padding: 0 7px;
+  padding: 11px 22px;
   border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: #ffffff;
-  cursor: pointer;
-  text-align: left;
-  transition: background 0.2s ease;
-}
-
-.admin-menu button:hover,
-.admin-menu button.active {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.admin-icon {
-  flex-shrink: 0;
-  width: 35px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
-}
-
-.admin-label {
-  margin-left: 10px;
-  white-space: nowrap;
-  font-size: 11px;
-  opacity: 0;
-  transform: translateX(-10px);
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease;
-}
-
-.admin-logo {
-  padding-top: 12px;
-  color: #e8baca;
-  font-weight: bold;
-  font-family: Georgia, serif;
-}
-
-.admin-logo .admin-label {
-  font-size: 17px;
-  letter-spacing: 1px;
-}
-
-/* =====================================
-   BARRA SUPERIOR
-===================================== */
-
-.barra-superior {
-  position: relative;
-  z-index: 10;
-  height: 58px;
-  margin-left: 64px;
-  padding: 0 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #5262ad;
-  color: #ffffff;
-}
-
-.busca {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #7988c3;
-}
-
-.busca input {
-  width: 190px;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #ffffff;
-}
-
-.busca input::placeholder {
-  color: #f1effa;
-}
-
-.barra-usuario {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.notificacao {
-  font-size: 20px;
-}
-
-/* =====================================
-   CONTEÚDO DA PÁGINA
-===================================== */
-
-.conflitos-container {
-  position: relative;
-  z-index: 1;
-  width: calc(100% - 64px);
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 32px 32px 48px 96px;
-  background:
-    radial-gradient(circle at 95% 5%, #d8b8ce38, transparent 25%),
-    #f3f4f8;
-}
-
-.pagina-header {
-  margin-bottom: 30px;
-  text-align: center;
-}
-
-.pagina-header h1 {
-  margin: 0;
-  color: #5262ad;
-  font-size: 27px;
-  font-weight: 700;
-}
-
-.decoracao {
-  margin: 12px 0;
-  color: #5262ad;
-}
-
-.pagina-header p {
-  margin: 0;
-  color: #817995;
-  font-size: 14px;
-}
-
-.layout-principal {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  align-items: start;
-  gap: 16px;
-}
-
-/* =====================================
-   BOTÕES (PADRÃO ÚNICO — IGUAL AO HISTÓRICO)
-===================================== */
-
-.btn-aprovar,
-.btn-voltar {
-  padding: 12px 18px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  font-family: inherit;
+  border-radius: 14px;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  color: white;
+  transition: filter 0.2s ease;
 }
 
-.btn-aprovar {
-  background: #3d9a3d;
-  color: #ffffff;
+.btn-acao:hover {
+  filter: brightness(0.92);
 }
 
-.btn-aprovar:hover:not(:disabled) {
-  background: #338433;
-  transform: translateY(-1px);
+/* Aprovar Original (1º a pedir) - Verde suave do site */
+.btn-aprovar { 
+  background: #6fc795; 
 }
 
-.btn-aprovar:disabled {
-  background: #a9cfa9;
-  color: #ffffff;
-  cursor: not-allowed;
+/* Aprovar Conflitante (2º a pedir) - Lilás claro do site */
+.btn-aprovar-conf { 
+  background: #a99bd8; 
 }
 
-.btn-voltar {
+/* Recusar e Sugerir - Lilás principal */
+.btn-sugerir { 
+  background: #8a80ce; 
+}
+
+/* LISTA VAZIA */
+.sem-conflitos {
+  grid-column: 1 / -1;
+  padding: 40px 20px;
   background: #ffffff;
-  color: #5262ad;
-  border-color: #cfc8ee;
-}
-
-.btn-voltar:hover {
-  background: #f6f4fd;
-}
-
-/* =====================================
-   PAINEL PRINCIPAL DE CONFLITOS
-===================================== */
-
-.painel-conflitos {
-  min-width: 0;
-  min-height: 500px;
-  padding: 25px;
-  background: #ffffff;
-  color: #2c304e;
-  border: 1px solid #e2e2f0;
-  border-radius: 20px;
-  box-shadow: 0 6px 24px #2c304e0c;
-}
-
-.painel-titulo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 24px;
-  padding-bottom: 18px;
-  text-align: left;
-  border-bottom: 1px solid #e8e6f2;
-}
-
-.painel-titulo h2 {
-  margin: 0;
-  color: #41589c;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.painel-titulo span {
-  padding: 8px 12px;
-  background: #eeedf9;
-  color: #41589c;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* =====================================
-   CARDS DE CONFLITOS
-===================================== */
-
-.conflito-card {
-  margin-bottom: 16px;
-  padding: 21px;
-  background: #ffffff;
-  color: #2c304e;
-  border: 1px solid #e4e2f1;
-  border-left: 4px solid #7983c1;
-  border-radius: 16px;
-  box-shadow: 0 4px 14px #2c304e09;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.conflito-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 9px 22px #2c304e12;
-}
-
-.conflito-topo {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.conflito-topo strong {
-  color: #343f76;
-  font-size: 16px;
-}
-
-.conflito-topo p {
-  margin: 8px 0 15px;
-  color: #7c82a1;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.status-conflito {
-  align-self: flex-start;
-  padding: 7px 12px;
-  border-radius: 20px;
-  background: #fff0d9;
-  color: #875c32;
-  font-size: 11px;
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-.status-conflito.resolvido {
-  background: #def5e7;
-  color: #28784f;
-}
-
-/* =====================================
-   SOLICITAÇÕES A E B
-===================================== */
-
-.solicitacoes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.solicitacao {
-  min-width: 0;
-  padding: 18px;
-  background: #f8f7fd;
-  color: #2c304e;
-  border: 1px solid #e6e2f3;
-  border-radius: 13px;
-}
-
-.solicitacao h3 {
-  margin: 0 0 14px;
-  padding-bottom: 11px;
-  color: #41589c;
-  font-size: 14px;
-  font-weight: 700;
-  border-bottom: 1px solid #e5e2f1;
-}
-
-.solicitacao p {
-  margin: 8px 0;
-  color: #626985;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.prioridade {
-  font-weight: bold;
-}
-
-.solicitacao .prioridade.alta {
-  display: inline-block;
-  padding: 4px 9px;
-  background: #fbe5eb;
-  color: #a34255;
-  border-radius: 20px;
-}
-
-.solicitacao .prioridade.baixa {
-  display: inline-block;
-  padding: 4px 9px;
-  background: #e6e9fb;
-  color: #41589c;
-  border-radius: 20px;
-}
-
-/* =====================================
-   BOTÕES DO CARD (APROVAR A / APROVAR B)
-===================================== */
-
-.acoes-conflito {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-/* Botões do card: tons suaves e diferentes (o verde forte fica só no modal) */
-
-/* Aprovar solicitação A: verde suave */
-.acoes-conflito .btn-aprovar:nth-child(1) {
-  background: #e3f4ea;
-  color: #2c7a4f;
-  border: 1px solid #bfe3cd;
-}
-
-.acoes-conflito .btn-aprovar:nth-child(1):hover:not(:disabled) {
-  background: #d3eddd;
-  border-color: #a6d6ba;
-}
-
-/* Aprovar solicitação B: roxo suave */
-.acoes-conflito .btn-aprovar:nth-child(2) {
-  background: #eeedf9;
-  color: #41589c;
-  border: 1px solid #d3d0ee;
-}
-
-.acoes-conflito .btn-aprovar:nth-child(2):hover:not(:disabled) {
-  background: #e0def5;
-  border-color: #c2bee6;
-}
-
-.acoes-conflito .btn-aprovar:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-/* Conflito resolvido: botão desativado (precisa vir por último) */
-.acoes-conflito .btn-aprovar:disabled {
-  background: #f1f3f6;
-  color: #9aa0b4;
-  border-color: #e3e5ee;
-}
-
-/* =====================================
-   PAINEL DIREITO
-===================================== */
-
-.painel-direito {
-  overflow: hidden;
-  background: #ffffff;
-  color: #2c304e;
-  border: 1px solid #e2e2f0;
   border-radius: 18px;
-  box-shadow: 0 6px 22px #2c304e0c;
-}
-
-/* =====================================
-   CALENDÁRIO
-===================================== */
-
-.calendario {
-  padding: 22px 16px;
-}
-
-.calendario-cabecalho {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 18px;
-}
-
-.calendario-cabecalho strong {
-  color: #343f76;
-  font-size: 15px;
-  text-transform: capitalize;
-}
-
-.calendario-cabecalho button {
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 9px;
-  background: #eeedf9;
-  color: #41589c;
-  font-size: 21px;
-  cursor: pointer;
-}
-
-.calendario-cabecalho button:hover {
-  background: #dedcf5;
-}
-
-.calendario-grade {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
+  border: 1px dashed #d8cbe9;
   text-align: center;
+  color: #16a34a;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 6px 22px rgba(69, 35, 122, 0.07);
 }
 
-.dia-semana {
-  padding: 8px 0;
-  color: #7c82a1;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.dia-calendario {
-  padding: 9px 0;
-  border-radius: 8px;
-  color: #454b6c;
-  font-size: 10px;
-  transition: background 0.2s ease;
-}
-
-.dia-calendario.hoje {
-  background: #5262ad;
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.dia-calendario.vazio {
-  visibility: hidden;
-}
-
-/* =====================================
-   SALAS EM MANUTENÇÃO
-===================================== */
-
-.manutencao {
-  min-height: 220px;
-  padding: 20px 16px;
-  background: #ffffff;
-  border-top: 1px solid #e5e2f1;
-}
-
-.manutencao h2 {
-  margin: 0 0 14px;
-  color: #343f76;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.manutencao-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-  padding: 13px;
-  background: #fff6f3;
-  border: 1px solid #f2e1e1;
-  border-radius: 12px;
-}
-
-.alerta-manutencao {
-  display: grid;
-  place-items: center;
-  min-width: 30px;
-  min-height: 30px;
-  border-radius: 9px;
-  background: #fbe5eb;
-  color: #bd5665;
-  font-weight: bold;
-}
-
-.manutencao-item strong {
-  color: #343f76;
-  font-size: 12px;
-}
-
-.manutencao-item p,
-.manutencao-item small {
-  display: block;
-  margin: 5px 0;
-  font-size: 10px;
-}
-
-.manutencao-item p {
-  color: #7c6480;
-  line-height: 1.5;
-}
-
-.manutencao-item small {
-  color: #a34f57;
-}
-
-/* =====================================
-   MODAL DE CONFIRMAÇÃO (IGUAL AO HISTÓRICO)
-===================================== */
-
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  background: rgba(40, 30, 70, 0.55);
-}
-
-.modal-conteudo {
-  width: 520px;
-  max-width: 92vw;
-  padding: 28px;
-  background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-  text-align: left;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-.modal-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
-
-.modal-topo h2 {
-  margin: 0;
-  color: #5262ad;
-  font-size: 24px;
-  font-weight: 700;
-  text-align: left;
-}
-
-.btn-fechar {
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 50%;
-  background: #ece8fa;
-  color: #5262ad;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.btn-fechar:hover {
-  background: #ded8f5;
-}
-
-.modal-informacoes p {
-  margin: 0 0 14px;
-  color: #333333;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.modal-informacoes strong {
-  color: #1f2d48;
-}
-
-/* Quem será aprovada */
-.modal-informacoes .aviso-aprovada {
-  padding: 10px 14px;
-  background: #e8f5e8;
-  color: #2e6b2e;
-  border-radius: 10px;
-}
-
-/* Quem será recusada */
-.modal-informacoes .modal-aviso {
-  padding: 10px 14px;
-  background: #fbeef0;
-  color: #8a3a4a;
-  border-radius: 10px;
-}
-
-.modal-acoes {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 28px;
-}
-
-/* =====================================
-   RESPONSIVIDADE
-===================================== */
-
-@media (max-width: 950px) {
-  .layout-principal {
-    grid-template-columns: 1fr;
-  }
-
-  .conflitos-container {
-    padding-right: 24px;
-  }
-
-  .painel-direito {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
+/* RESPONSIVIDADE */
+@media (max-width: 900px) {
+  .resolucao-container { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 650px) {
-  .admin-sidebar {
-    width: 56px;
-    padding-left: 4px;
-    padding-right: 4px;
-  }
-
-  .admin-sidebar.open {
-    width: min(235px, 85vw);
-  }
-
-  .barra-superior {
-    margin-left: 56px;
-    padding: 0 14px;
-  }
-
-  .conflitos-container {
-    width: calc(100% - 56px);
-    padding: 24px 14px;
-    margin-left: 56px;
-  }
-
-  .pagina-header h1 {
-    font-size: 23px;
-  }
-
-  .solicitacoes {
-    grid-template-columns: 1fr;
-  }
-
-  .conflito-topo {
-    flex-direction: column;
-  }
-
-  .busca input {
-    width: 110px;
-  }
-
-  .painel-conflitos {
-    padding: 16px;
-  }
-
-  .painel-direito {
-    grid-template-columns: 1fr;
-  }
-
-  .painel-titulo {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .acoes-conflito {
-    flex-direction: column;
-  }
-
-  .acoes-conflito button {
-    width: 100%;
-  }
-
-  .modal-acoes {
-    flex-direction: column-reverse;
-  }
-
-  .modal-acoes button {
-    width: 100%;
-  }
+  .professores-grid { grid-template-columns: 1fr; }
+  .content { padding: 85px 12px 25px; }
+  .page-title h1 { font-size: 20px; }
 }

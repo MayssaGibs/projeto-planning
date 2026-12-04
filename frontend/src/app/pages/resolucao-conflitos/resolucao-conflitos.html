@@ -1,298 +1,74 @@
-<!-- SIDEBAR COMPARTILHADA DO ADMINISTRADOR -->
-<app-admin-sidebar></app-admin-sidebar>
+<div class="resolucao-page">
 
-<!-- BARRA SUPERIOR -->
-<header class="barra-superior">
-  <div class="busca">
-    <span>⌕</span>
-    <input
-      type="search"
-      placeholder="Buscar..."
-      aria-label="Buscar"
-    />
-  </div>
+  <app-admin-sidebar></app-admin-sidebar>
 
-  <div class="barra-usuario">
-    <span class="notificacao" aria-label="Notificações">
-      ♧
-    </span>
+  <main class="content">
+    
+    <div class="decoration decoration-left"></div>
+    <div class="decoration decoration-right"></div>
 
-    <!-- FOTO DO CANTO DIREITO -->
-    <a
-      class="avatar-topo"
-      routerLink="/editar-perfil"
-      title="Editar meu perfil"
-      aria-label="Editar perfil do David"
-    >
-      D
-    </a>
-  </div>
-</header>
-
-<!-- CONTEÚDO DA PÁGINA -->
-<div class="conflitos-container">
-
-  <header class="pagina-header">
-    <h1>Bem-vindo, David!</h1>
-
-    <div class="decoracao">
-      ✦ ───── ✦ ─────
-    </div>
-
-    <p>Resolução de Conflitos</p>
-  </header>
-
-  <div class="layout-principal">
-
-    <!-- PAINEL CENTRAL -->
-    <main class="painel-conflitos">
-
-      <div class="painel-titulo">
-        <h2>RESOLUÇÃO DE CONFLITOS</h2>
-        <span>
-          {{ quantidadePendentes }} pendente(s)
-        </span>
+    <!-- TÍTULO PADRONIZADO COM ESTRELINHA -->
+    <section class="page-title">
+      <h1>Resolver Conflitos</h1>
+      <div class="title-decoration">
+        <span></span><b>✦</b><span></span>
       </div>
+    </section>
 
+    <div class="resolucao-container">
+      
       @for (conflito of conflitos; track conflito.id) {
-        <section class="conflito-card">
-
-          <div class="conflito-topo">
+        <article class="conflito-card">
+          
+          <div class="card-topo">
             <div>
-              <strong>{{ conflito.sala }}</strong>
-
-              <p>
-                {{ conflito.data }} •
-                {{ conflito.horario }}
-              </p>
+              <span class="card-subtitulo">Conflito #{{ conflito.id }}</span>
+              <h2>{{ conflito.sala }}</h2>
             </div>
-
-            <span
-              class="status-conflito"
-              [class.resolvido]="conflito.status === 'Resolvido'"
-            >
-              {{ conflito.status }}
-            </span>
+            <span class="status-pendente">⚠️ Conflito</span>
           </div>
 
-          <!-- SOLICITAÇÕES -->
-          <div class="solicitacoes">
-
-            <!-- SOLICITAÇÃO A -->
-            <article class="solicitacao">
-              <h3>Solicitação A</h3>
-
-              <p>
-                Responsável:
-                {{ conflito.solicitacaoA.responsavel }}
-              </p>
-
-              <p>
-                Turma:
-                {{ conflito.solicitacaoA.turma }}
-              </p>
-
-              <p>
-  Prioridade:
-  <span
-    class="prioridade"
-    [class.alta]="conflito.solicitacaoA.prioridade === 'Alta'"
-    [class.baixa]="conflito.solicitacaoA.prioridade === 'Baixa'"
-  >
-    {{ conflito.solicitacaoA.prioridade }}
-  </span>
-</p>>
-
-              <p>
-                Status:
-                {{ conflito.solicitacaoA.status }}
-              </p>
-            </article>
-
-            <!-- SOLICITAÇÃO B -->
-            <article class="solicitacao">
-              <h3>Solicitação B</h3>
-
-              <p>
-                Responsável:
-                {{ conflito.solicitacaoB.responsavel }}
-              </p>
-
-              <p>
-                Turma:
-                {{ conflito.solicitacaoB.turma }}
-              </p>
-
-             <p>
-  Prioridade:
-  <span
-    class="prioridade"
-    [class.alta]="conflito.solicitacaoB.prioridade === 'Alta'"
-    [class.baixa]="conflito.solicitacaoB.prioridade === 'Baixa'"
-  >
-    {{ conflito.solicitacaoB.prioridade }}
-  </span>
-</p>
-              <p>
-                Status:
-                {{ conflito.solicitacaoB.status }}
-              </p>
-            </article>
-
+          <div class="conflito-info">
+            <p><strong>Data:</strong> {{ conflito.data }}</p>
+            <p><strong>Horário:</strong> {{ conflito.horario }}</p>
           </div>
 
-          <!-- BOTÕES: ESCOLHER QUAL SOLICITAÇÃO APROVAR -->
-          <div class="acoes-conflito">
-            @if (conflito.status === 'Resolvido') {
-              <button type="button" class="btn-aprovar" disabled>
-                Conflito resolvido
-              </button>
-            } @else {
-              <button
-                type="button"
-                class="btn-aprovar"
-                (click)="abrirModal(conflito, 'A')"
-              >
-                Aprovar solicitação A
-              </button>
-
-              <button
-                type="button"
-                class="btn-aprovar"
-                (click)="abrirModal(conflito, 'B')"
-              >
-                Aprovar solicitação B
-              </button>
-            }
+          <!-- DOIS PROFESSORES -->
+          <div class="professores-grid">
+            <div class="professor-box original">
+              <span class="label">1º a pedir (prioridade)</span>
+              <strong>{{ conflito.professorOriginal.nome }}</strong>
+              <small>{{ conflito.professorOriginal.turma }}</small>
+            </div>
+            <div class="professor-box conflitante">
+              <span class="label">2º a pedir (conflito)</span>
+              <strong>{{ conflito.professorConflitante.nome }}</strong>
+              <small>{{ conflito.professorConflitante.turma }}</small>
+            </div>
           </div>
 
-        </section>
+          <!-- BOTÕES -->
+          <div class="botoes-acao">
+            <button type="button" class="btn-acao btn-aprovar" (click)="aprovarOriginal(conflito)">
+              Aprovar {{ conflito.professorOriginal.nome }}
+            </button>
+            <button type="button" class="btn-acao btn-aprovar-conf" (click)="aprovarConflitante(conflito)">
+              Aprovar {{ conflito.professorConflitante.nome }}
+            </button>
+            <button type="button" class="btn-acao btn-sugerir" (click)="recusarEEnviarSugestao(conflito)">
+              Recusar 2º e Enviar Sugestão para a Agenda
+            </button>
+          </div>
+
+        </article>
       }
 
-    </main>
-
-    <!-- PAINEL DIREITO -->
-    <aside class="painel-direito">
-
-      <!-- CALENDÁRIO -->
-      <section class="calendario">
-
-        <div class="calendario-cabecalho">
-          <button
-            type="button"
-            aria-label="Mês anterior"
-            (click)="mesAnterior()"
-          >
-            ‹
-          </button>
-
-          <strong>{{ mesAno }}</strong>
-
-          <button
-            type="button"
-            aria-label="Próximo mês"
-            (click)="proximoMes()"
-          >
-            ›
-          </button>
+      @if (conflitos.length === 0) {
+        <div class="sem-conflitos">
+          ✅ Nenhum conflito pendente! Todas as reservas estão em ordem.
         </div>
+      }
 
-        <div class="calendario-grade">
-
-          @for (semana of diasSemana; track $index) {
-            <span class="dia-semana">
-              {{ semana }}
-            </span>
-          }
-
-          @for (dia of diasCalendario; track $index) {
-            <span
-              class="dia-calendario"
-              [class.hoje]="ehHoje(dia)"
-              [class.vazio]="dia === null"
-            >
-              {{ dia }}
-            </span>
-          }
-
-        </div>
-      </section>
-
-      <!-- SALAS EM MANUTENÇÃO -->
-      <section class="manutencao">
-        <h2>Em manutenção</h2>
-
-        @for (sala of salasManutencao; track sala.nome) {
-          <article class="manutencao-item">
-
-            <div class="alerta-manutencao">
-              !
-            </div>
-
-            <div>
-              <strong>{{ sala.nome }}</strong>
-              <p>{{ sala.motivo }}</p>
-              <small>{{ sala.status }}</small>
-            </div>
-
-          </article>
-        }
-
-      </section>
-    </aside>
-
-  </div>
-</div>
-
-<!-- MODAL DE CONFIRMAÇÃO -->
-@if (modalAberto && conflitoSelecionado; as conflito) {
-  <div class="modal-overlay" (click)="fecharModal()">
-    <div
-      class="modal-conteudo"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="titulo-modal"
-      (click)="$event.stopPropagation()"
-    >
-      <div class="modal-topo">
-        <h2 id="titulo-modal">Confirmar aprovação</h2>
-        <button
-          type="button"
-          class="btn-fechar"
-          aria-label="Fechar"
-          (click)="fecharModal()"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div class="modal-informacoes">
-        <p><strong>Sala:</strong> {{ conflito.sala }}</p>
-        <p><strong>Data:</strong> {{ conflito.data }}</p>
-        <p><strong>Horário:</strong> {{ conflito.horario }}</p>
-
-        <p class="aviso-aprovada">
-          <strong>Será aprovada:</strong>
-          {{ solicitacaoAprovada?.responsavel }}
-          ({{ solicitacaoAprovada?.turma }})
-        </p>
-
-        <p class="modal-aviso">
-          <strong>Será recusada:</strong>
-          {{ solicitacaoRejeitada?.responsavel }}
-          ({{ solicitacaoRejeitada?.turma }})
-        </p>
-      </div>
-
-      <div class="modal-acoes">
-        <button type="button" class="btn-voltar" (click)="fecharModal()">
-          Voltar
-        </button>
-
-        <button type="button" class="btn-aprovar" (click)="confirmarAprovacao()">
-          Confirmar aprovação
-        </button>
-      </div>
     </div>
-  </div>
-}
+  </main>
+</div>

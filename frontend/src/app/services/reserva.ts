@@ -27,6 +27,7 @@ export interface Reserva {
 export class ReservaService {
 
   private readonly STORAGE_KEY = 'planning_reservas';
+  private readonly SUGESTOES_KEY = 'planning_sugestoes';
 
   private salas = ['SALA 112', 'SALA 113', 'SALA 114'];
   private laboratorios = ['LAB - A - 01', 'LAB - A - 02', 'LAB - B - 01'];
@@ -95,7 +96,6 @@ export class ReservaService {
 
     const criadas: Reserva[] = [];
     const conflitos: string[] = [];
-    
     const datasUnicas = [...new Set(datas)];
 
     for (const data of datasUnicas) {
@@ -110,7 +110,6 @@ export class ReservaService {
     return { criadas, conflitos };
   }
 
-  // MÉTODO NOVO: Cria 1 único card que representa o mês inteiro
   adicionarReservaMensal(
     dados: Omit<Reserva, 'id' | 'status' | 'criadaEm' | 'data'>,
     mesAno: string 
@@ -163,4 +162,51 @@ export class ReservaService {
   getLaboratorios(): string[] { return this.laboratorios; }
   getTurmas(): string[] { return this.turmas; }
   getHorarios(): Horario[] { return this.horarios; }
+
+  sugerirSalasAlternativas(reservaRecusada: Reserva): string[] {
+    const todasAsSalas = reservaRecusada.tipo === 'Sala' ? this.salas : this.laboratorios;
+    const reservasAtuais = this.reservasSignal();
+
+    const salasDisponiveis = todasAsSalas.filter(sala => {
+      const temConflito = reservasAtuais.some(r =>
+        r.local === sala &&
+        r.data === reservaRecusada.data &&
+        r.horario === reservaRecusada.horario &&
+        r.status !== 'Recusada'
+      );
+      return !temConflito;
+    });
+
+    return salasDisponiveis;
+  }
+
+  // =========================
+  // SUGESTÕES PARA A AGENDA (LocalStorage)
+  // =========================
+
+  salvarSugestao(idReserva: string, salas: string[]): void {
+    const sugestoes = this.carregarSugestoes();
+    sugestoes[idReserva] = salas;
+    localStorage.setItem(this.SUGESTOES_KEY, JSON.stringify(sugestoes));
+  }
+
+  buscarSugestao(idReserva: string): string[] | null {
+    const sugestoes = this.carregarSugestoes();
+    return sugestoes[idReserva] || null;
+  }
+
+  removerSugestao(idReserva: string): void {
+    const sugestoes = this.carregarSugestoes();
+    delete sugestoes[idReserva];
+    localStorage.setItem(this.SUGESTOES_KEY, JSON.stringify(sugestoes));
+  }
+
+  private carregarSugestoes(): { [id: string]: string[] } {
+    try {
+      const dados = localStorage.getItem(this.SUGESTOES_KEY);
+      return dados ? JSON.parse(dados) : {};
+    } catch {
+      return {};
+    }
+  }
 }

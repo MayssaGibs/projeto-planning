@@ -1,224 +1,93 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../services/auth';
+import { CommonModule } from '@angular/common';
 import { AdminSidebar } from '../../components/admin-sidebar/admin-sidebar';
+import { ReservaService } from '../../services/reserva';
 
-type StatusSolicitacao = 'Pendente' | 'Aprovada' | 'Rejeitada';
-type StatusConflito = 'Pendente' | 'Resolvido';
-type EscolhaSolicitacao = 'A' | 'B';
-
-interface Solicitacao {
-  id: number;
-  responsavel: string;
-  turma: string;
-  prioridade: 'Alta' | 'Baixa';
-  status: StatusSolicitacao;
-}
-
-interface Conflito {
+interface ConflitoExemplo {
   id: number;
   sala: string;
   data: string;
   horario: string;
-  status: StatusConflito;
-  solicitacaoA: Solicitacao;
-  solicitacaoB: Solicitacao;
-}
-
-interface SalaManutencao {
-  nome: string;
-  motivo: string;
-  status: string;
+  professorOriginal: { nome: string; turma: string; idReserva: string };
+  professorConflitante: { nome: string; turma: string; idReserva: string };
 }
 
 @Component({
   selector: 'app-resolucao-conflitos',
-  imports: [RouterLink, AdminSidebar],
+  standalone: true,
+  imports: [CommonModule, AdminSidebar],
   templateUrl: './resolucao-conflitos.html',
-  styleUrl: './resolucao-conflitos.css',
+  styleUrl: './resolucao-conflitos.css'
 })
 export class ResolucaoConflitos {
-  sidebarOpen = false;
 
-  private router = inject(Router);
-  private authService = inject(AuthService);
+  private reservaService = inject(ReservaService);
 
-  modalAberto = false;
-  conflitoSelecionado: Conflito | null = null;
-  escolhaSelecionada: EscolhaSolicitacao = 'A';
-
-  conflitos: Conflito[] = [
+  conflitos: ConflitoExemplo[] = [
     {
       id: 1,
-      sala: 'Sala 211',
-      data: '12/08/2026',
-      horario: '07:30 - 08:30',
-      status: 'Pendente',
-      solicitacaoA: {
-        id: 101,
-        responsavel: 'Lucas',
-        turma: 'Mecânica 02',
-        prioridade: 'Alta',
-        status: 'Pendente',
-      },
-      solicitacaoB: {
-        id: 102,
-        responsavel: 'Maria',
-        turma: 'Administração',
-        prioridade: 'Baixa',
-        status: 'Pendente',
-      },
+      sala: 'LAB - A - 01',
+      data: '2026-08-12',
+      horario: '07:30 - 11:30',
+      professorOriginal: { nome: 'Jaqueliny Silva', turma: 'INFORMÁTICA 01', idReserva: 'exemplo-1' },
+      professorConflitante: { nome: 'Maria Oliveira', turma: 'INFORMÁTICA 02', idReserva: 'exemplo-2' }
     },
     {
       id: 2,
-      sala: 'Sala 105',
-      data: '14/08/2026',
-      horario: '09:00 - 10:00',
-      status: 'Pendente',
-      solicitacaoA: {
-        id: 103,
-        responsavel: 'Ana',
-        turma: 'Informática 01',
-        prioridade: 'Alta',
-        status: 'Pendente',
-      },
-      solicitacaoB: {
-        id: 104,
-        responsavel: 'Pedro',
-        turma: 'Eletrônica 02',
-        prioridade: 'Baixa',
-        status: 'Pendente',
-      },
-    },
-  ];
-
-  salasManutencao: SalaManutencao[] = [
-    {
-      nome: 'Laboratório 03',
-      motivo: 'Manutenção dos computadores',
-      status: 'Em manutenção',
+      sala: 'SALA 113',
+      data: '2026-08-13',
+      horario: '13:00 - 15:00',
+      professorOriginal: { nome: 'Pedro Santos', turma: 'ADMINISTRAÇÃO 01', idReserva: 'exemplo-3' },
+      professorConflitante: { nome: 'Ana Costa', turma: 'INFORMÁTICA 03', idReserva: 'exemplo-4' }
     },
     {
-      nome: 'Sala 204',
-      motivo: 'Troca de lâmpadas',
-      status: 'Aguardando reparo',
-    },
+      id: 3,
+      sala: 'LAB - B - 02',
+      data: '2026-08-14',
+      horario: '10:00 - 12:00',
+      professorOriginal: { nome: 'Carlos Mendes', turma: 'INFORMÁTICA 02', idReserva: 'exemplo-5' },
+      professorConflitante: { nome: 'Fernanda Lima', turma: 'ADMINISTRAÇÃO 02', idReserva: 'exemplo-6' }
+    }
   ];
 
-  // CALENDÁRIO
-  dataCalendario = new Date();
-  hoje = new Date();
+  aprovarOriginal(conflito: ConflitoExemplo): void {
+    alert(`✅ Reserva de ${conflito.professorOriginal.nome} APROVADA!\n\nA reserva de ${conflito.professorConflitante.nome} foi recusada automaticamente.`);
+    this.conflitos = this.conflitos.filter(c => c.id !== conflito.id);
+  }
 
-  diasSemana = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+  aprovarConflitante(conflito: ConflitoExemplo): void {
+    alert(`✅ Reserva de ${conflito.professorConflitante.nome} APROVADA!\n\nA reserva de ${conflito.professorOriginal.nome} foi recusada automaticamente.`);
+    this.conflitos = this.conflitos.filter(c => c.id !== conflito.id);
+  }
 
-  get mesAno(): string {
-    const texto = this.dataCalendario.toLocaleDateString('pt-BR', {
-      month: 'long',
-      year: 'numeric',
+  recusarEEnviarSugestao(conflito: ConflitoExemplo): void {
+    const todasAsSalas = conflito.sala.includes('LAB') 
+      ? this.reservaService.getLaboratorios() 
+      : this.reservaService.getSalas();
+
+    const reservasReais = this.reservaService.listarReservas();
+
+    const sugestoes = todasAsSalas.filter(sala => {
+      const ocupada = reservasReais.some(r => 
+        r.local === sala && 
+        r.data === conflito.data && 
+        r.horario === conflito.horario &&
+        r.status !== 'Recusada'
+      );
+      return !ocupada;
     });
 
-    return texto.charAt(0).toUpperCase() + texto.slice(1);
-  }
-
-  get diasCalendario(): (number | null)[] {
-    const ano = this.dataCalendario.getFullYear();
-    const mes = this.dataCalendario.getMonth();
-
-    const primeiroDia = new Date(ano, mes, 1).getDay();
-    const ultimoDia = new Date(ano, mes + 1, 0).getDate();
-
-    const dias: (number | null)[] = [];
-
-    for (let i = 0; i < primeiroDia; i++) {
-      dias.push(null);
+    if (sugestoes.length === 0) {
+      alert('Não há salas disponíveis neste horário. A reserva foi recusada, mas sem sugestões.');
+      this.conflitos = this.conflitos.filter(c => c.id !== conflito.id);
+      return;
     }
 
-    for (let dia = 1; dia <= ultimoDia; dia++) {
-      dias.push(dia);
-    }
+    this.reservaService.salvarSugestao(conflito.professorConflitante.idReserva, sugestoes);
+    this.reservaService.alterarStatus(conflito.professorConflitante.idReserva, 'Recusada');
 
-    return dias;
-  }
-
-  mesAnterior(): void {
-    this.dataCalendario = new Date(
-      this.dataCalendario.getFullYear(),
-      this.dataCalendario.getMonth() - 1,
-      1
-    );
-  }
-
-  proximoMes(): void {
-    this.dataCalendario = new Date(
-      this.dataCalendario.getFullYear(),
-      this.dataCalendario.getMonth() + 1,
-      1
-    );
-  }
-
-  ehHoje(dia: number | null): boolean {
-    if (dia === null) return false;
-
-    return (
-      dia === this.hoje.getDate() &&
-      this.dataCalendario.getMonth() === this.hoje.getMonth() &&
-      this.dataCalendario.getFullYear() === this.hoje.getFullYear()
-    );
-  }
-
-  get quantidadePendentes(): number {
-    return this.conflitos.filter(
-      conflito => conflito.status === 'Pendente'
-    ).length;
-  }
-
-  // SOLICITAÇÃO ESCOLHIDA PARA SER APROVADA
-  get solicitacaoAprovada(): Solicitacao | null {
-    if (!this.conflitoSelecionado) return null;
-
-    return this.escolhaSelecionada === 'A'
-      ? this.conflitoSelecionado.solicitacaoA
-      : this.conflitoSelecionado.solicitacaoB;
-  }
-
-  // SOLICITAÇÃO QUE SERÁ RECUSADA
-  get solicitacaoRejeitada(): Solicitacao | null {
-    if (!this.conflitoSelecionado) return null;
-
-    return this.escolhaSelecionada === 'A'
-      ? this.conflitoSelecionado.solicitacaoB
-      : this.conflitoSelecionado.solicitacaoA;
-  }
-
-  abrirModal(conflito: Conflito, escolha: EscolhaSolicitacao): void {
-    if (conflito.status === 'Resolvido') return;
-
-    this.conflitoSelecionado = conflito;
-    this.escolhaSelecionada = escolha;
-    this.modalAberto = true;
-  }
-
-  fecharModal(): void {
-    this.modalAberto = false;
-    this.conflitoSelecionado = null;
-    this.escolhaSelecionada = 'A';
-  }
-
-  confirmarAprovacao(): void {
-    const aprovada = this.solicitacaoAprovada;
-    const rejeitada = this.solicitacaoRejeitada;
-
-    if (!this.conflitoSelecionado || !aprovada || !rejeitada) return;
-
-    aprovada.status = 'Aprovada';
-    rejeitada.status = 'Rejeitada';
-    this.conflitoSelecionado.status = 'Resolvido';
-
-    this.fecharModal();
-  }
-
-  sair(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+    alert(`✅ Reserva de ${conflito.professorConflitante.nome} recusada.\n\nAs salas sugeridas (${sugestoes.join(', ')}) foram enviadas para a Agenda dele.`);
+    
+    this.conflitos = this.conflitos.filter(c => c.id !== conflito.id);
   }
 }
