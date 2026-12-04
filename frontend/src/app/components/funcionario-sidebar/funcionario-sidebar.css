@@ -1,4 +1,3 @@
-
 :host {
   display: block;
 }
@@ -26,14 +25,6 @@
 
   background: #5262ad;
   z-index: 1000;
-}
-
-.brand-icon {
-  position: absolute;
-  left: 17px;
-
-  color: white;
-  font-size: 20px;
 }
 
 .topbar app-barra-pesquisa {
@@ -105,6 +96,9 @@
 
   width: 64px;
   padding: 16px 8px;
+
+  display: flex;
+  flex-direction: column;
 
   overflow: hidden;
 
@@ -249,31 +243,22 @@
 
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-
-  transition: transform 0.2s ease;
-}
-
-.sidebar nav a:hover .icon svg,
-.sidebar nav button:hover .icon svg {
-  transform: scale(1.1);
-}
-
-.sidebar nav a.active .icon svg {
-  stroke-width: 2.3;
 }
 
 /* ============================================
-   TEXTOS DO MENU
+   TEXTO DOS ITENS DO MENU
+   (ajuste o nome da classe se no seu HTML for outro)
 ============================================ */
 
-.sidebar .label {
-  margin-left: 10px;
+.sidebar .label,
+.sidebar nav span:not(.icon) {
+  margin-left: 12px;
 
+  font-size: 13px;
   white-space: nowrap;
-  font-size: 11px;
 
   opacity: 0;
   transform: translateX(-10px);
@@ -283,143 +268,43 @@
     transform 0.25s ease;
 }
 
-.sidebar.open .label {
+.sidebar.open .label,
+.sidebar.open nav span:not(.icon) {
   opacity: 1;
   transform: translateX(0);
 }
 
 /* ============================================
-   LOGO
+   LOGO PLANNING NO RODAPÉ
+   (mesmo estilo da sidebar do administrador)
 ============================================ */
 
-.planning-logo {
-  display: flex;
-  align-items: center;
-
-  padding: 7px;
-
-  color: white;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.logo-icon {
-  min-width: 35px;
-  display: flex;
-  justify-content: center;
-  font-size: 18px;
-}
-
-/* ============================================
-   MODAIS
-============================================ */
-
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-
-  z-index: 3000;
-
+/* MENU FECHADO: logo pequena, centralizada na coluna */
+.admin-logo {
   display: flex;
   align-items: center;
   justify-content: center;
 
-  padding: 20px;
-  background: rgba(26, 30, 62, 0.6);
+  margin-top: auto; /* empurra a logo para o rodapé */
+  padding: 20px 0 8px;
+  overflow: hidden;
 }
 
-.modal {
-  position: relative;
+.admin-logo-img {
+  display: block;
+  width: 40px;
+  height: auto;
 
-  width: 100%;
-  max-width: 390px;
+  /* deixa a logo branca e nítida */
+  filter:
+    brightness(0) invert(1)
+    drop-shadow(0 0 0.6px #ffffff)
+    drop-shadow(0 0 0.6px #ffffff);
 
-  padding: 35px 28px;
-
-  border-radius: 24px;
-  background: white;
-
-  text-align: center;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+  transition: width 0.3s ease;
 }
 
-.modal-close {
-  position: absolute;
-  top: 12px;
-  right: 17px;
-
-  border: none;
-  background: transparent;
-
-  color: #73738c;
-  font-size: 26px;
-  cursor: pointer;
-}
-
-.modal-icon {
-  width: 70px;
-  height: 70px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  margin: 0 auto 18px;
-
-  border-radius: 50%;
-  background: #eeeefa;
-
-  color: #5262ad;
-  font-size: 32px;
-}
-
-.modal h2 {
-  margin: 0 0 14px;
-
-  color: #5262ad;
-  font-size: 22px;
-}
-
-.modal p {
-  margin: 0 0 25px;
-
-  color: #73738c;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.modal-confirm {
-  padding: 11px 38px;
-
-  border: none;
-  border-radius: 20px;
-
-  background: #5262ad;
-  color: white;
-
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.modal-confirm:hover {
-  background: #404d94;
-}
-
-/* ============================================
-   RESPONSIVO
-============================================ */
-
-@media (max-width: 650px) {
-  .topbar {
-    padding-left: 72px;
-    padding-right: 12px;
-  }
-
-  .topbar app-barra-pesquisa {
-    width: 180px;
-  }
-
-  .top-actions {
-    gap: 10px;
-  }
+/* MENU ABERTO: logo maior */
+.sidebar.open .admin-logo-img {
+  width: 90px;
 }
